@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tes Karir Komet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday dan fun: kayak main game kuis, tapi hasilnya serius
+   IDEA heksagon RIASEC sebagai "radar karakter" yang ngembang tiap jawaban
+   PICTURE heksagon besar live, titik yang berubah nge-pop, hasil jadi kartu karakter
+   COLOUR putih / #121214, ink, 6 warna tipe sebagai aksen
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: kartu soal kiri, heksagon kanan; hp: judul, heksagon, kartu */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#141416,#f2f2f4);--mut:light-dark(#5d5d66,#a3a3ad);--line:light-dark(#e4e4ea,#2c2c33);--card:light-dark(#f4f4f7,#1b1b1f);--R:#e2572b;--I:#2f6fdb;--A:#d6338a;--S:#1aa37a;--E:#e89a0c;--C:#6b4fd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h3{font-size:20px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.top p{color:var(--mut);max-width:60ch;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:28px}
+.fig{position:relative;min-height:400px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:"Space Grotesk",sans-serif}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(2.2)}100%{transform:scale(1)}}
+.toast{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .25s}
+.toast.on{opacity:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px)}
+.round{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);margin-bottom:12px}
+.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:10px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--R),var(--I),var(--A),var(--S),var(--E),var(--C));background-size:600px 100%;transition:width .3s}
+.q{font-family:"Space Grotesk",sans-serif;font-size:clamp(22px,2.6vw,28px);font-weight:500;line-height:1.25;margin:24px 0 22px;min-height:3.8em}
+.lik{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.lik button{border-radius:50%;border:2.5px solid var(--mut);background:var(--bg);cursor:pointer;flex:none;padding:0;transition:transform .12s,background .12s}
+.lik button:hover{transform:scale(1.1)}
+.lik button.on{background:var(--ink);border-color:var(--ink)}
+.lik button:nth-child(1),.lik button:nth-child(5){width:56px;height:56px}
+.lik button:nth-child(2),.lik button:nth-child(4){width:46px;height:46px}
+.lik button:nth-child(3){width:38px;height:38px}
+.lik button:nth-child(1),.lik button:nth-child(2){border-color:#d4513a}
+.lik button:nth-child(4),.lik button:nth-child(5){border-color:#1aa37a}
+.ends{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-top:10px}
+.ends span:first-child{color:#d4513a}.ends span:last-child{color:#1aa37a}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.duo button{font:600 17px/1.3 "Space Grotesk",sans-serif;min-height:110px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:14px;transition:transform .12s}
+.duo button:hover{transform:translateY(-3px);border-color:var(--ink)}
+.duo button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.duo small{display:block;font:400 14px Inter,sans-serif;opacity:.7;margin-top:6px}
+button:focus-visible{outline:3px solid var(--I);outline-offset:3px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:20px;flex-wrap:wrap}
+.btn{font:600 16px Inter,sans-serif;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 18px}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[disabled]{opacity:.35;cursor:default}
+.react{font-size:15px;color:var(--mut);min-height:1.6em;margin-top:14px}
+.hello{font-size:15px;color:var(--mut);margin:0 0 4px}
+.code{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(60px,10vw,100px);line-height:1;display:flex;gap:10px;margin:6px 0 4px}
+.code span{display:inline-grid;place-items:center;width:1.1em;height:1.15em;border-radius:16px;color:#fff;animation:flip .6s both}
+.code span:nth-child(2){animation-delay:.25s}.code span:nth-child(3){animation-delay:.5s}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:none}}
+.nick{font-family:"Space Grotesk",sans-serif;font-size:24px;font-weight:700;margin:10px 0 4px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:56ch}
+.rows{display:grid;gap:9px}
+.row{display:grid;grid-template-columns:10.5em minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-size:15px}
+.row .t{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.row .t i{display:block;height:100%;border-radius:7px;animation:grow 1s ease-out both}
+@keyframes grow{from{width:0!important}}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:8px}
+.tp{border-top:6px solid;padding-top:14px}
+.tp h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tp p{margin:8px 0;color:var(--mut)}
+.tp ul{margin:6px 0 0;padding-left:18px;columns:2;column-gap:18px}
+.tp li{break-inside:avoid;margin-bottom:4px}
+.sec{margin-top:40px}
+.sec h2{font-size:clamp(24px,3vw,30px);margin-bottom:14px}
+.combo{font-size:18px;max-width:70ch}
+.combo b{font-family:"Space Grotesk",sans-serif}
+.styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px}
+.sty{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.sty span{color:var(--mut)}.sty b{color:var(--ink)}
+.note{font-size:14px;color:var(--mut);margin-top:32px;max-width:70ch}
+.note a{color:inherit}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.conf i{position:absolute;top:-20px;width:12px;height:12px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.top{position:relative}
+.mute{float:right;margin:0 0 12px 12px;min-height:40px;font-size:14px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.hud .round{margin:0}
+.lv{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--ink);color:var(--bg);font-variant-numeric:tabular-nums}
+.stk{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--E);color:#141416;animation:pulse .5s}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.in{animation:slide .35s ease-out}
+@keyframes slide{from{opacity:0;transform:translateX(24px)}}
+.float{position:fixed;z-index:10;pointer-events:none;font:700 19px "Space Grotesk",sans-serif;transform:translate(-50%,-50%);animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
+.lvup{position:fixed;left:50%;top:40%;z-index:11;transform:translate(-50%,-50%) scale(0);background:var(--ink);color:var(--bg);font:700 clamp(26px,5vw,40px)/1.1 "Space Grotesk",sans-serif;padding:20px 30px;border-radius:20px;text-align:center;pointer-events:none;box-shadow:0 0 0 6px var(--E);white-space:nowrap}
+.lvup small{display:block;font:500 16px Inter,sans-serif;opacity:.8;margin-top:6px}
+.lvup.on{animation:boing 1.5s ease-out forwards}
+@keyframes boing{0%{transform:translate(-50%,-50%) scale(0)}15%{transform:translate(-50%,-50%) scale(1.15)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring .7s ease-out forwards}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(4.5);opacity:0}}
+.fig.scan::after{content:"";position:absolute;left:50%;top:calc(50% - 11px);width:min(80%,340px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(from 0deg,transparent 0 280deg,color-mix(in srgb,var(--I) 45%,transparent));animation:spin .9s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.start{text-align:center;padding:20px 0}
+.start h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}
+.start p{color:var(--mut);margin:0 auto 22px;max-width:40ch}
+.big{min-height:56px;font-size:18px;padding:0 32px;animation:pulse 1.6s infinite}
+.ask{font-size:14px;color:var(--mut);margin:20px 0 0}
+.ask+.q{margin-top:8px}
+.zones{display:flex;flex-wrap:wrap;gap:8px}
+.zones button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.zones button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.zlbl{font-size:14px;color:var(--mut);margin:10px 0 6px}
+.jobs{list-style:none;margin:0;padding:0;counter-reset:j}
+.jobs li{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto minmax(60px,160px) 3em;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);counter-increment:j;animation:slide .35s both}
+.jobs li::before{content:counter(j);font:700 16px "Space Grotesk",sans-serif;color:var(--mut)}
+.jn{font-weight:600}
+.jc{display:flex;gap:3px}
+.jc i{font:700 12px "Space Grotesk",sans-serif;font-style:normal;color:#fff;width:22px;height:22px;display:grid;place-items:center;border-radius:5px}
+.jz{font-size:13px;color:var(--mut);white-space:nowrap}
+.jf{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.jf b{display:block;height:100%;background:var(--ink);border-radius:5px}
+.jp{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.jobs li{grid-template-columns:1.6em minmax(0,1fr) auto 3em}.jz,.jf{display:none}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;padding:0;list-style:none;font-size:15px}
+.legend b{font-family:"Space Grotesk",sans-serif}
+.pos{font-size:13px;color:var(--mut);font-weight:600}
+.tp .sub{font-size:14px;color:var(--mut);margin-top:4px}
+.adv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.adv>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.adv h3{font-size:17px;margin-bottom:6px}
+.adv p,.adv ol{margin:0}
+.adv ol{padding-left:20px}
+.adv li{margin-bottom:6px}
+.adv .wide{grid-column:1/-1}
+.share{width:min(100%,360px);aspect-ratio:9/16;border-radius:24px;padding:28px;color:#fff;display:flex;flex-direction:column;gap:14px;justify-content:space-between;background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.45)),linear-gradient(160deg,var(--c1),var(--c2))}
+.share .ct{display:flex;gap:8px}
+.share .ct span{display:grid;place-items:center;width:64px;height:68px;border-radius:14px;background:#fff;font:700 44px "Space Grotesk",sans-serif}
+.share h3{font-size:30px;line-height:1.05}
+.share p{margin:0;font-size:15px;opacity:.92}
+.share .ft{font:700 14px "Space Grotesk",sans-serif;opacity:.85;display:flex;justify-content:space-between}
+@media(max-width:600px){.adv{grid-template-columns:minmax(0,1fr)}}
+.name{width:100%;font:500 20px Inter,sans-serif;min-height:56px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.name:focus{outline:none;border-color:var(--ink)}
+.picks{display:grid;gap:8px}
+.picks button{font:600 16px Inter,sans-serif;min-height:52px;text-align:left;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.picks button:hover{border-color:var(--ink)}
+.picks button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav .r{display:flex;gap:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tags span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+[hidden]{display:none!important}
+@media(max-width:900px){.tops{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px;order:-1}}
+@media(max-width:400px){.lik button:nth-child(1),.lik button:nth-child(5){width:48px;height:48px}.lik button:nth-child(2),.lik button:nth-child(4){width:42px;height:42px}.tp ul{columns:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <header class="top">
+    <button class="btn mute" id="mute">Suara: nyala</button>
+    <h1>Sebenernya kamu cocok kerja apa?</h1>
+    <p>Tiga ronde santai: kenalan, minat, sama gaya kerja. Jawab spontan sesuai yang kamu rasain, nggak ada jawaban benar atau salah.</p>
+  </header>
+  <section class="grid">
+    <div id="quiz" class="card">
+      <div id="start" class="start"><h2>Siap main?</h2><p>3 ronde, sekitar 10 menit. Kumpulin XP, naik level, terus buka kartu karakter kamu di akhir.</p><button class="btn dark big" id="go">Mulai main</button></div>
+      <div id="play" hidden>
+      <div class="hud"><span class="round" id="rd">Ronde 1 · Minat</span><span class="lv" id="lv"></span><span class="stk" id="stk" hidden></span></div>
+      <div class="bar"><i id="pb" style="width:0"></i></div>
+      <p class="ask" id="ask">Kalau kamu yang ngelakuin ini, seberapa suka?</p>
+      <div class="q" id="qt"></div>
+      <div id="ans"></div>
+      <div class="react" id="react" aria-live="polite"></div>
+      <div class="nav">
+        <button class="btn" id="back">Kembali</button>
+        <span class="r"><button class="btn" id="fwd">Lanjut</button><button class="btn dark" id="see" hidden>Lihat hasil</button></span>
+      </div>
+      </div>
+    </div>
+    <div id="res" hidden>
+      <p class="hello" id="hello">Kode minat kamu</p>
+      <div class="code" id="code"></div>
+      <ul class="legend" id="legend"></ul>
+      <div class="nick" id="nick"></div>
+      <p class="lead" id="codeTxt"></p>
+      <div class="rows" id="rows"></div>
+    </div>
+    <div class="fig" id="fig"><svg id="hex" role="img" aria-label="Radar skor minat RIASEC"></svg><div class="toast" id="toast"></div></div>
+  </section>
+  <section id="detail" hidden>
+    <div class="sec"><h2>Arti kode kamu</h2><div class="tops" id="tops"></div></div>
+    <div class="sec"><h2>Karir yang cocok</h2><p class="lead">Diurutin dari yang paling nyambung sama kode kamu. Pilih level sesuai seberapa jauh kamu siap nyiapin diri (sekolah, kursus, pengalaman).</p><div class="zones" id="zones" role="tablist"></div><p class="zlbl" id="zlbl"></p><ol class="jobs" id="jobs"></ol></div>
+    <div class="sec"><h2>Saran buat kamu</h2><div class="adv" id="adv"></div></div>
+    <div class="sec"><h2>Bagiin hasilmu</h2><p class="lead">Screenshot kartunya buat story IG atau X.</p><div class="share" id="share"></div>
+      <div class="nav" style="justify-content:flex-start"><button class="btn" id="copy">Salin hasil</button><button class="btn" id="redo">Ulang tes</button></div></div>
+    <p class="note">Tes ini terinspirasi dari O*NET Interest Profiler dan model RIASEC (Holland Code), dengan pertanyaan yang ditulis ulang buat konteks Indonesia. Hasilnya nunjukin minat, bukan bakat, jadi pakai buat bahan refleksi, bukan vonis. Coba tes ulang beberapa bulan lagi buat liat minatmu geser ke mana. Versi aslinya ada di <a href="https://www.mynextmove.org/explore/ip">O*NET Interest Profiler</a>.</p>
+  </section>
+</main>
+<div class="conf" id="conf"></div>
+<div class="lvup" id="lvup"></div>
+<script>
+{
+const ORD=['R','I','A','S','E','C'];
+const T={
+R:{n:'Realistic',id:'Si Praktis',d:'Suka kerja yang konkret: pakai tangan, bergerak, hasilnya kelihatan langsung.',j:['Teknisi / mekanik','Insinyur sipil atau mesin','Pilot','Chef','Fisioterapis','Pemadam / aparat','Petani modern','Kontraktor']},
+I:{n:'Investigative',id:'Si Pengulik',d:'Suka mikir, riset, dan ngebongkar masalah sampai ke akarnya.',j:['Data analyst','Software engineer','Dokter','Peneliti / ilmuwan','Apoteker','Ekonom','Cybersecurity','UX researcher']},
+A:{n:'Artistic',id:'Si Kreator',d:'Butuh ruang ekspresi, peka estetika, gampang bosen sama yang monoton.',j:['Desainer','Penulis / jurnalis','Musisi','Arsitek','Filmmaker','Fotografer','Fashion designer','Content creator']},
+S:{n:'Social',id:'Si Penolong',d:'Dapet energi dari bantuin, ngajarin, dan ngerawat orang.',j:['Guru / dosen','Psikolog / konselor','Perawat','HR / people','Pekerja NGO','Coach / trainer','Customer success','Terapis']},
+E:{n:'Enterprising',id:'Si Penggerak',d:'Suka mimpin, ngeyakinin orang, dan ngejar peluang.',j:['Founder / wirausaha','Sales / biz dev','Marketing manager','Pengacara','Politisi / pejabat','Manajer proyek','Event organizer','Agen properti']},
+C:{n:'Conventional',id:'Si Penata',d:'Nyaman dengan sistem, angka, detail, dan aturan yang jelas.',j:['Akuntan','Auditor','Analis keuangan / bank','Operasional','Logistik / supply chain','Quality control','Konsultan pajak','Arsiparis']}
+};
+const QS={
+R:['Motor temanmu mogok di jalan. Kamu yang cek dan benerin mesinnya.','Ada kayu bekas di rumah. Kamu rakit sendiri jadi rak buku.','Lampu di rumah mati karena kabelnya rusak. Kamu yang benerin.','Kamu kerja di pabrik dan bertugas menjalankan mesin produksi.','Kamu nanam sayur di kebun, terus dirawat sampai bisa dipanen.','Kamu ikut bantu membangun rumah dari awal sampai jadi.','Kamu melatih anjing sampai jinak dan nurut.','Seharian kamu keliling kota buat antar paket.','Kamu jadi petugas pemadam yang ikut madamin kebakaran.','Komputer rusak kamu bongkar, terus kamu pasang lagi sampai nyala.'],
+I:['Kamu kerja di laboratorium, nyoba-nyoba bikin obat baru.','Kamu penasaran kenapa langit warnanya biru, terus nyari tau sendiri jawabannya.','Kamu dikasih data penjualan toko, terus kamu cari tau barang apa yang paling laku dan kenapa.','Kamu belajar tentang planet dan bintang di luar angkasa.','Kamu punya dugaan tentang sesuatu, terus kamu buktiin sendiri lewat percobaan.','Banyak orang di satu kampung tiba-tiba sakit. Kamu yang cari tau penyebabnya.','Aplikasi di HP tiba-tiba error. Kamu cari sendiri masalahnya sampai ketemu.','Kamu nyampur bahan-bahan di laboratorium buat liat apa yang terjadi.','Kamu tinggal di hutan seminggu buat ngamatin kebiasaan hewan liar.','Kamu diminta ngecek apakah sistem sebuah perusahaan aman dari hacker.'],
+A:['Kamu nulis cerita, terus banyak orang nunggu lanjutannya.','Kamu nyanyi atau main musik di atas panggung.','Kamu ngabisin waktu sore buat gambar atau melukis.','Kamu main peran di pentas drama.','Kamu ngerancang baju buat dipakai orang lain.','Foto hasil jepretanmu dipajang di pameran.','Tiba-tiba ada nada di kepala, kamu langsung rekam dan jadiin lagu.','Kamar yang biasa aja kamu dekor ulang sampai jadi cakep.','Kamu bikin gerakan tari buat satu tim dance.','Kamu bikin video pendek dari ide kamu sendiri.'],
+S:['Adik kelasmu susah ngerti pelajaran. Kamu yang ngajarin sampai paham.','Temanmu lagi sedih. Kamu dengerin ceritanya sampai dia lega.','Kamu ngerawat orang yang lagi sakit sampai dia sembuh.','Kamu ngelatih anak-anak main bola tiap sore.','Pas weekend, kamu jadi relawan ngajar anak-anak di kampung.','Ada anak SMA yang bingung mau kuliah apa. Kamu bantu dia nentuin pilihan.','Kamu nemenin teman difabel beraktivitas seharian.','Dua temanmu lagi berantem. Kamu yang bantu mereka baikan.','Kamu ngasih penyuluhan kesehatan ke warga.','Ada pembeli yang datang marah-marah. Kamu yang ngadepin sampai dia tenang.'],
+E:['Kamu buka usaha sendiri dari modal kecil.','Kamu nawarin barang ke orang yang belum kenal sampai dia mau beli.','Kamu jadi ketua tim yang punya target besar.','Kamu nawar harga sama perusahaan besar, dan kamu dapet harga terbaik.','Kamu presentasi ide bisnismu di depan calon investor.','Kamu ngelola kafe: ngatur karyawan, menu, sampai keuntungannya.','Kamu maju jadi calon ketua organisasi dan kampanye ke anggota.','Kamu mikirin cara biar produk baru cepat laku.','Kamu adu argumen buat ngebela seseorang sampai orang lain percaya dia benar.','Kamu nanam uang di beberapa usaha biar makin berkembang.'],
+C:['Kamu ngecek laporan keuangan sampai angkanya pas, nggak selisih sepeser pun.','Kamu rapiin tumpukan dokumen yang berantakan jadi tersusun rapi.','Kamu nemu salah ketik di laporan yang nggak disadari orang lain.','Tiap akhir bulan, kamu yang ngitung gaji semua karyawan.','Kamu masukin banyak data ke komputer dengan teliti.','Kamu ngatur stok barang di gudang biar nggak kurang atau kelebihan.','Kamu bikin catatan pengeluaran bulanan biar uang nggak bocor.','Kamu ngecek satu per satu produk sebelum dikirim ke pembeli.','Kamu ngurus surat-surat dan izin sampai semuanya beres.','Kamu nyatet setiap uang masuk dan keluar di toko.']
+};
+const ADV={
+R:{k:'Kamu cepet belajar lewat praktik, dan hasil kerja kamu nyata.',w:'Kerjaan yang isinya cuma rapat dan teori bisa bikin kamu cepet jenuh.',l:['Ambil satu kursus praktik (teknik, kuliner, produksi) yang ada sertifikatnya.','Cari part-time atau magang di lapangan buat ngetes rasanya.','Bikin satu proyek fisik dan dokumentasiin prosesnya.'],r:'kerjaan fisik dan teknis di lapangan kurang manggil kamu, jadi nggak usah maksa ke sana.'},
+I:{k:'Kamu kritis, suka ngulik, dan nggak puas sama jawaban setengah-setengah.',w:'Kebanyakan riset bisa bikin kamu telat mulai. Kasih diri kamu batas waktu.',l:['Ikut kelas online gratis soal data, sains, atau coding.','Pilih satu hal yang bikin kamu penasaran, terus tulis hasil riset kamu.','Ngobrol sama satu orang yang kerja sebagai peneliti atau analis.'],r:'kerjaan riset mendalam dan analisis berat kurang cocok sama energi kamu.'},
+A:{k:'Kamu punya ide segar dan bisa ngeliat sesuatu dari sudut yang beda.',w:'Mood bisa jadi musuh. Bangun rutinitas biar karya tetep jalan pas lagi nggak mood.',l:['Kumpulin 5 karya terbaik kamu di satu portofolio.','Posting karya rutin seminggu sekali selama sebulan.','Minta kritik jujur dari satu orang yang udah jago di bidangnya.'],r:'kerjaan yang nuntut ekspresi kreatif terus-terusan mungkin bukan sumber energi kamu.'},
+S:{k:'Kamu peka, gampang dipercaya, dan bikin orang di sekitar kamu nyaman.',w:'Hati-hati kebanyakan ngurusin orang sampai lupa ngurus diri sendiri.',l:['Jadi relawan atau mentor sebulan buat ngetes rasanya ngebantu orang.','Coba ngajar atau bikin konten edukasi soal skill yang kamu kuasai.','Cari tau jalur karir di pendidikan, kesehatan, atau HR yang paling narik.'],r:'kerjaan yang isinya ngurusin perasaan dan kebutuhan orang tiap hari bisa nguras kamu.'},
+E:{k:'Kamu berani ambil inisiatif, persuasif, dan cepet liat peluang.',w:'Semangat ngejar target bisa bikin kamu lupa detail. Cari partner yang teliti.',l:['Coba jualan kecil-kecilan sebulan buat ngelatih insting bisnis.','Ambil peran ketua di satu proyek atau komunitas.','Belajar dasar marketing dan negosiasi dari kelas gratis.'],r:'posisi yang nuntut jualan, nego, atau mimpin terus-terusan bisa bikin kamu tertekan.'},
+C:{k:'Kamu teliti, bisa diandelin, dan bikin semuanya berjalan rapi.',w:'Perubahan mendadak bisa bikin kamu stres. Latih fleksibilitas pelan-pelan.',l:['Kuasai satu tools: Excel, akuntansi dasar, atau manajemen proyek.','Ambil sertifikasi admin, keuangan, atau logistik.','Tawarin diri buat beresin sistem atau arsip di tempat kamu sekarang.'],r:'kerjaan rutin dan administratif yang serba prosedur bakal cepet bikin kamu bosen.'}
+};
+const COMBO={AC:'ide yang presisi. Kepikiran: arsitek, editor/penyunting, desainer produk, kurator.',AE:'ide yang bisa dijual. Kepikiran: brand manager, creative director, founder brand, produser.',AI:'imajinasi plus logika. Kepikiran: arsitek, UX designer, game designer, penulis sains.',AR:'kreatif yang nyata. Kepikiran: chef, fotografer, furniture maker, filmmaker lapangan.',AS:'karya buat orang. Kepikiran: guru seni, terapis seni, kreator edukasi, penulis.',CE:'bisnis yang tertata. Kepikiran: manajer operasional, konsultan, bankir, manajer logistik.',CI:'analitis dan teliti. Kepikiran: aktuaris, analis keuangan, auditor IT, statistikawan.',CR:'teknis dan presisi. Kepikiran: teknisi lab, quality control, surveyor, operator sistem.',CS:'ngurus orang dengan rapi. Kepikiran: admin RS/sekolah, HR, perencana keuangan, customer service.',EI:'strategi berbasis data. Kepikiran: konsultan manajemen, product manager, ekonom, pengacara.',ER:'jago eksekusi. Kepikiran: kontraktor, manajer pabrik, pengusaha F&B, event production.',ES:'ngegerakin orang. Kepikiran: HR manager, sales manager, politisi, pengusaha jasa.',IR:'ngulik teknis. Kepikiran: insinyur, dokter bedah, geolog, developer IoT.',IS:'paham manusia. Kepikiran: dokter, psikolog, peneliti sosial, ahli gizi.',RS:'praktis dan peduli. Kepikiran: perawat, fisioterapis, pelatih olahraga, instruktur.'};
+const JOBS=[['Mekanik otomotif','RIC',3],['Teknisi listrik','RIC',3],['Tukang kayu / furniture maker','RCA',2],['Petani / pekebun','RCI',1],['Pilot','RIC',4],['Pemadam kebakaran','RSE',2],['Kurir / pengemudi','RCE',1],['Operator alat berat','RCI',2],['Chef','RAE',3],['Teknisi AC & elektronik','RIC',2],['Insinyur sipil','RIC',4],['Insinyur mesin','RIC',4],['Polisi','RES',3],['Groomer / pelatih hewan','RSC',2],['Videografer','RAE',3],
+['Dokter umum','ISR',5],['Dokter bedah','IRS',5],['Apoteker','ICS',5],['Data scientist','ICR',4],['Software engineer','ICR',4],['Peneliti biologi','IRC',5],['Ahli kimia','IRC',4],['Ekonom','ICE',5],['Psikolog klinis','ISA',5],['Cybersecurity analyst','ICR',4],['Ahli gizi','ISR',4],['Teknisi laboratorium','RIC',3],['Dokter hewan','IRS',5],['Analis data','ICE',4],['Geolog','IRC',4],
+['Penulis / novelis','AIS',4],['Jurnalis','AEI',4],['Musisi','AES',3],['Desainer grafis','AER',3],['Ilustrator','ARI',3],['Fotografer','ARE',3],['Aktor','AES',3],['Fashion designer','AER',3],['Desainer interior','AEC',4],['Arsitek','AIR',4],['Sutradara','AES',4],['Penari / koreografer','ASR',3],['Copywriter','AEI',4],['UX designer','AIE',4],['Game designer','AIE',4],['Content creator','AES',3],
+['Guru sekolah','SAE',4],['Dosen','SIA',5],['Perawat','SIC',3],['Konselor','SAI',5],['Pekerja sosial','SIA',4],['Fisioterapis','SRI',5],['Pelatih olahraga','SRE',3],['HR officer','SEC',4],['Customer service','SEC',2],['Bidan','SIR',3],['Guru PAUD','SAR',3],['Terapis okupasi','SRI',5],['Trainer korporat','SEA',4],['Pemandu wisata','SEA',2],['Perawat lansia','SRC',2],
+['Wirausaha / founder','ESC',3],['Sales executive','ECS',3],['Marketing manager','EAC',4],['Pengacara','EIS',5],['Manajer restoran','ECS',3],['Agen properti','ECS',3],['Event organizer','EAS',3],['Manajer proyek','ECI',4],['Business development','ECS',4],['Manajer bank','ECS',4],['Perencana keuangan','ECS',4],['Brand manager','EAC',4],['Pejabat publik','ESA',4],['Social media strategist','EAC',3],['Manajer HR','ESC',4],
+['Akuntan','CEI',4],['Auditor','CEI',4],['Admin kantor','CES',2],['Teller bank','CES',2],['Konsultan pajak','CEI',4],['Data entry','CRE',1],['Staf gudang / logistik','CRE',2],['Pustakawan','CSA',5],['Quality control','CRI',2],['Sekretaris','CES',2],['Payroll officer','CES',3],['Analis keuangan','CEI',4],['Aktuaris','CIE',5],['Production designer','CAR',3],['Petugas rekam medis','CSI',3]];
+const ZONES=['Semua level','Minim: SMA, pelatihan singkat','Sedikit: SMA/SMK + pelatihan kerja','Menengah: kursus, D3, sertifikasi','Tinggi: S1 + pengalaman','Sangat tinggi: S2/S3 atau profesi'];
+const ZSHORT=['Semua','1','2','3','4','5'];
+const DUO=[
+['Kerja sendiri, fokus','Rame bareng tim','Sendiri','Tim'],
+['Rutinitas yang jelas','Tiap hari beda-beda','Stabil','Variasi'],
+['Di balik layar','Tampil di depan','Belakang layar','Depan layar'],
+['Gaji tetap, aman','Potensi gede, berisiko','Aman','Berani risiko'],
+['Mikirin konsep','Langsung eksekusi','Konseptor','Eksekutor'],
+['Di dalam ruangan','Mobile / lapangan','Indoor','Lapangan']
+];
+const DLBL=['Partner kerja','Ritme','Posisi','Pendapatan','Peran','Tempat'];
+const LBL=['Nggak suka banget','Nggak suka','Biasa aja','Suka','Suka banget'];
+const HI=['naik level','makin kuat','nyala'],LO=['santai dulu','kalem aja','turun dikit'],MID=['Oke, dicatat.','Sip, lanjut.','Biasa aja juga nggak apa-apa.'];
+const STAGES=['Masih sekolah (SMA/SMK)','Lagi kuliah','Baru lulus','Udah kerja','Lagi cari kerja'];
+const GOALS=['Bingung mau kuliah jurusan apa','Cari kerja pertama','Pengen pindah karir','Penasaran aja'];
+const GTIP=['Cek karir di daftar yang bikin kamu penasaran, cari tau jurusan apa yang biasanya ke sana, terus ngobrol sama kakak tingkat atau alumni jurusan itu.','Mulai dari karir level 2 atau 3 di daftar. Biasanya lebih gampang dimasuki sambil ngumpulin pengalaman.','Pilih karir yang masih nyambung sama skill kamu sekarang, biar pindahnya nggak mulai dari nol.','Simpen hasil ini, terus tes ulang beberapa bulan lagi buat liat minat kamu geser ke mana.'];
+const RNAME=['Kenalan dulu','Minat','Gaya kerja'];
+const Q=[];for(let i=0;i<10;i++)for(const t of ORD)Q.push([t,QS[t][i]]);
+const P=3,N=Q.length,M=DUO.length,TOT=P+N+M,KEY='tesKarirKomet5';
+const MILE={15:'Seperempat jalan, aman.',30:'Setengah! Radarmu mulai kebentuk.',45:'Dikit lagi ronde ini kelar.'};
+const fresh=()=>({i:0,a:Array(N).fill(null),d:Array(M).fill(null),p:{name:'',stage:null,goal:null},go:false});
+let st=fresh(),last=null,streak=0,muted=false,ac=null,zone=0;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a?.length===N&&s.d?.length===M&&s.p)st=s}catch(e){}
+try{muted=localStorage.getItem('tkkMute')==='1'}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const col=t=>getComputedStyle(document.documentElement).getPropertyValue('--'+t).trim();
+const snd=(f,d=.12,type='sine',v=.15,when=0,f2=0)=>{if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03)}catch(e){}};
+const NOTE=[262,294,330,392,440,523];
+const sfx={
+  tap:(t,v)=>snd(NOTE[ORD.indexOf(t)]*(v>=4?2:v<=2?1:1.5)*(1+Math.min(streak,12)*.02),.16,'triangle',.2),
+  duo:()=>{snd(523,.08,'square',.06);snd(784,.12,'square',.06,.07)},
+  back:()=>snd(330,.12,'sine',.12,0,200),
+  chime:()=>{snd(880,.25,'sine',.1);snd(1320,.35,'sine',.08,.1)},
+  lvl:()=>[523,659,784,1047].forEach((f,k)=>snd(f,.14,'square',.07,k*.08)),
+  whoosh:()=>snd(180,.4,'sawtooth',.05,0,1200),
+  start:()=>[392,523,659].forEach((f,k)=>snd(f,.12,'triangle',.15,k*.09)),
+  scan:()=>{for(let k=0;k<11;k++)snd(500+k*70,.05,'square',.04,k*.2)},
+  reveal:()=>{[523,659,784].forEach((f,k)=>snd(f,.14,'square',.08,k*.25));[523,659,784,1047].forEach(f=>snd(f,.8,'triangle',.07,.85))}
+};
+
+const TITLES=['Pemula','Penjelajah','Pencari Jejak','Detektif Minat','Pembaca Diri','Ahli Strategi','Master Karakter','Legenda'];
+const xp=()=>st.a.filter(v=>v).length*10+st.d.filter(v=>v!==null).length*15;
+const lvl=()=>Math.min(8,Math.floor(xp()/90)+1);
+const fx=(ev,txt,c)=>{let x,y;if(ev&&ev.clientX){x=ev.clientX;y=ev.clientY}else{const r=document.getElementById('ans').getBoundingClientRect();x=r.left+r.width/2;y=r.top}const e=document.createElement('span');e.className='float';e.textContent=txt;e.style.cssText=`left:${x}px;top:${y}px;color:${c}`;document.body.appendChild(e);setTimeout(()=>e.remove(),950)};
+const levelUp=()=>{const l=lvl(),b=document.getElementById('lvup');b.innerHTML=`Level ${l}!<small>${TITLES[l-1]}</small>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');sfx.lvl();const q=document.getElementById('quiz');q.classList.remove('shake');void q.offsetWidth;q.classList.add('shake')};
+const raw=t=>{let s=0;Q.forEach((q,j)=>{if(q[0]===t&&st.a[j])s+=st.a[j]-1});return s};
+const score=t=>Math.round(raw(t)/40*100);
+const nm=()=>st.p.name.trim()||'kamu';
+const answered=i=>i===0?!!st.p.name.trim():i===1?st.p.stage!==null:i===2?st.p.goal!==null:i<P+N?!!st.a[i-P]:st.d[i-P-N]!==null;
+const done=()=>{for(let i=0;i<TOT;i++)if(!answered(i))return false;return true};
+const round=i=>i<P?0:i<P+N?1:2;
+const ranked=()=>ORD.map(t=>[t,score(t)]).sort((x,y)=>y[1]-x[1]||ORD.indexOf(x[0])-ORD.indexOf(y[0]));
+const s=$('hex');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight-30,cx=W/2,cy=H/2+4,r=Math.max(60,Math.min(W,H)/2-(W<520?34:50));
+  const pt=(k,f)=>{const a=-Math.PI/2+k*Math.PI/3;return[cx+Math.cos(a)*r*f,cy+Math.sin(a)*r*f]};
+  let g='';
+  for(const f of[.25,.5,.75,1])g+=`<polygon points="${ORD.map((_,k)=>pt(k,f).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`;
+  ORD.forEach((t,k)=>{const[x,y]=pt(k,1);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`});
+  const sc=ORD.map(t=>Math.max(.04,score(t)/100));
+  g+=`<polygon points="${ORD.map((_,k)=>pt(k,sc[k]).join(',')).join(' ')}" fill="var(--ink)" fill-opacity=".09" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  ORD.forEach((t,k)=>{const[x,y]=pt(k,sc[k]);g+=`${t===last?`<circle class="ring" cx="${x}" cy="${y}" r="8" fill="none" stroke="${col(t)}" stroke-width="3"/>`:''}<circle class="${t===last?'pop':''}" cx="${x}" cy="${y}" r="8" fill="${col(t)}" stroke="var(--bg)" stroke-width="3"/>`});
+  ORD.forEach((t,k)=>{const[x,y]=pt(k,1.18),anc=Math.abs(x-cx)<4?'middle':x<cx?'end':'start';
+    g+=`<text x="${x}" y="${y}" text-anchor="${anc}" dominant-baseline="middle" font-size="${W<520?16:18}" font-weight="700" fill="${col(t)}">${t}${W<520?'':`<tspan fill="var(--mut)" font-weight="500" font-size="14"> ${T[t].id}</tspan>`}</text>`});
+  s.innerHTML=g;last=null;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+let tt;const toast=(m,ms=1600)=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)};
+const renderQ=()=>{
+  const i=st.i,r=round(i),s0=[0,P,P+N][r],len=[P,N,M][r];
+  let c=0;for(let k=s0;k<s0+len;k++)if(answered(k))c++;
+  $('rd').textContent=`Ronde ${r+1} dari 3 · ${RNAME[r]}`;
+  $('pb').style.width=c/len*100+'%';
+  $('ask').hidden=r!==1;
+  if(r===0){
+    if(i===0){$('qt').textContent='Hai! Kenalan dulu, yuk. Nama panggilanmu siapa?';
+      $('ans').innerHTML='<input id="nm" class="name" maxlength="20" placeholder="Tulis nama panggilanmu" autocomplete="off">';$('nm').value=st.p.name;}
+    else{const opts=i===1?STAGES:GOALS,cur=i===1?st.p.stage:st.p.goal;
+      $('qt').textContent=i===1?`Salam kenal, ${nm()}! Sekarang kamu lagi di fase apa?`:'Apa yang bikin kamu pengen ikut tes ini?';
+      $('ans').innerHTML=`<div class="picks">${opts.map((o,k)=>`<button data-o="${k}" class="${cur===k?'on':''}">${o}</button>`).join('')}</div>`;}
+  }else if(r===1){
+    $('qt').textContent=Q[i-P][1];
+    $('ans').innerHTML=`<div class="lik">${[1,2,3,4,5].map(k=>`<button data-v="${k}" class="${st.a[i-P]===k?'on':''}" aria-label="${LBL[k-1]}"></button>`).join('')}</div><div class="ends"><span>Nggak suka</span><span>Suka banget</span></div>`;
+  }else{const d=DUO[i-P-N],v=st.d[i-P-N];
+    $('qt').textContent='Kamu lebih nyaman yang mana?';
+    $('ans').innerHTML=`<div class="duo">${[0,1].map(k=>`<button data-d="${k}" class="${v===k?'on':''}">${d[k]}<small>tekan ${k?'→':'←'}</small></button>`).join('')}</div>`;}
+  $('back').disabled=i===0;
+  const last1=i===TOT-1;
+  $('fwd').hidden=last1&&done();$('fwd').disabled=!answered(i);
+  $('see').hidden=!done();
+  const l=lvl();$('lv').textContent=`Lv ${l} · ${TITLES[l-1]} · ${xp()} XP`;
+  const sk=$('stk');sk.hidden=streak<3;if(streak>=3){sk.textContent=`Combo x${streak}`;sk.style.animation='none';void sk.offsetWidth;sk.style.animation=''}
+  for(const el of[$('qt'),$('ans')]){el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}
+  if(i===0)setTimeout(()=>$('nm')?.focus(),50);
+};
+const finish=()=>{st.i=TOT;save();$('quiz').hidden=true;const f=$('fig');f.classList.add('scan');toast('Lagi ngebaca karaktermu...',2400);sfx.scan();
+  setTimeout(()=>{f.classList.remove('scan');render();sfx.reveal();confetti()},2300)};
+const next=()=>{if(st.i<TOT-1){st.i++;if(st.i===P||st.i===P+N)sfx.whoosh();save();render()}else if(done())finish();else{let k=0;while(answered(k))k++;st.i=k;save();render()}};
+const answer=(v,ev)=>{const j=st.i-P,t=Q[j][0],L0=lvl(),fst=!st.a[j];st.a[j]=v;last=t;streak++;
+  sfx.tap(t,v);fx(ev,fst?'+10 XP':'Diganti',col(t));
+  $('react').textContent=v>=4?`${T[t].id} ${pick(HI)}.`:v<=2?`${T[t].id} ${pick(LO)}.`:pick(MID);
+  const n=st.a.filter(x=>x).length;if(MILE[n]&&j===n-1){toast(MILE[n]);setTimeout(sfx.chime,150)}
+  if(n===N&&j===N-1)toast('Ronde 2 beres. Tinggal satu lagi!');
+  if(lvl()>L0)setTimeout(levelUp,120);next()};
+const duo=(k,ev)=>{const j=st.i-P-N,L0=lvl(),fst=st.d[j]===null;st.d[j]=k;streak++;sfx.duo();fx(ev,fst?'+15 XP':'Diganti','var(--ink)');
+  $('react').textContent=`${DLBL[j]}: ${DUO[j][k+2]}.`;if(lvl()>L0)setTimeout(levelUp,120);next()};
+const opt=(k,ev)=>{if(st.i===1)st.p.stage=k;else st.p.goal=k;sfx.duo();fx(ev,'Oke!','var(--ink)');$('react').textContent=st.i===2?'Sip, sekarang masuk ke ronde minat.':'Noted.';next()};
+const submitName=()=>{if(!st.p.name.trim())return;sfx.duo();$('react').textContent=`Halo, ${st.p.name.trim()}!`;next()};
+const confetti=()=>{const c=$('conf');c.innerHTML=Array.from({length:60},(_,k)=>`<i style="left:${Math.random()*100}%;background:${col(ORD[k%6])};animation-delay:${Math.random()*.6}s;border-radius:${k%3?'2px':'50%'}"></i>`).join('');setTimeout(()=>c.innerHTML='',3200)};
+const fit=c=>{const w=[3,2,1];let s=0;[...c].forEach((l,k)=>s+=w[k]*raw(l)/40);return s/6};
+const topJobs=()=>JOBS.filter(j=>!zone||j[2]===zone).map(j=>[...j,fit(j[1])]).sort((a,b)=>b[3]-a[3]).slice(0,10);
+const renderJobs=()=>{
+  $('zones').innerHTML=ZSHORT.map((z,k)=>`<button role="tab" aria-selected="${k===zone}" data-z="${k}" class="${k===zone?'on':''}">${k?'Level '+z:z}</button>`).join('');
+  $('zlbl').textContent=zone?`Level ${zone}: persiapan ${ZONES[zone].toLowerCase()}`:'Semua level persiapan';
+  $('jobs').innerHTML=topJobs().map(([n,c,z,f],k)=>`<li style="animation-delay:${k*45}ms"><span class="jn">${n}</span><span class="jc">${[...c].map(l=>`<i style="background:${col(l)}">${l}</i>`).join('')}</span><span class="jz">Level ${z}</span><span class="jf"><b style="width:${Math.round(f*100)}%"></b></span><span class="jp">${Math.round(f*100)}%</span></li>`).join('');
+};
+
+const renderRes=()=>{
+  const rk=ranked(),top=rk.slice(0,3),name=nm(),[a,b]=[top[0][0],top[1][0]],lo=rk[5][0],g=st.p.goal??3;
+  const sum=COMBO[[a,b].sort().join('')].split('. Kepikiran')[0];
+  $('hello').textContent=st.p.name.trim()?`Kode minat ${name}`:'Kode minatmu';
+  $('code').innerHTML=top.map(([t])=>`<span style="background:${col(t)}">${t}</span>`).join('');
+  $('legend').innerHTML=top.map(([t])=>`<li><b style="color:${col(t)}">${t}</b> = ${T[t].n}</li>`).join('');
+  $('nick').textContent=`${T[a].id} yang ${T[b].id.replace('Si ','').toLowerCase()}`;
+  $('codeTxt').textContent=`Intinya: ${sum.charAt(0).toUpperCase()+sum.slice(1)}. Ini skor kamu di keenam minat:`;
+  $('rows').innerHTML=rk.map(([t,v])=>`<div class="row"><span><b style="color:${col(t)}">${t}</b> ${T[t].n}</span><span class="t"><i style="width:${v}%;background:${col(t)}"></i></span><span>${raw(t)}/40</span></div>`).join('');
+  $('tops').innerHTML=top.map(([t],k)=>`<article class="tp" style="border-color:${col(t)}"><div class="pos">Huruf ke-${k+1}</div><h3><span>${t} · ${T[t].n}</span></h3><div class="sub">${T[t].id}</div><p>${T[t].d}</p></article>`).join('');
+  renderJobs();
+  const ch=DUO.map((d,k)=>d[st.d[k]+2]),risk=st.d[3]===1,solo=st.d[0]===0,field=st.d[5]===1;
+  $('adv').innerHTML=`<div><h3>Kekuatan kamu</h3><p>${ADV[a].k} Ditambah sisi ${T[b].n} kamu: ${ADV[b].k.charAt(0).toLowerCase()+ADV[b].k.slice(1)}</p></div><div><h3>Yang perlu dijaga</h3><p>${ADV[a].w} Skor ${T[lo].n} kamu juga paling rendah, artinya ${ADV[lo].r}</p></div><div class="wide"><h3>Langkah 30 hari ke depan</h3><ol><li>${ADV[a].l[0]}</li><li>${ADV[b].l[0]}</li><li>${GTIP[g]}</li></ol></div><div class="wide"><h3>Lingkungan kerja yang pas</h3><div class="tags">${ch.map(x=>`<span>${x}</span>`).join('')}</div><p>Cari tempat ${solo?'yang ngasih ruang kerja mandiri':'yang kolaboratif'}, ${field?'banyak gerak di luar':'kebanyakan di dalam ruangan'}, ${risk?'dengan model kerja yang berani ambil risiko, kayak usaha sendiri, freelance, atau startup':'dengan jalur yang stabil, kayak karyawan tetap, BUMN, atau korporat'}.</p></div>`;
+  const sh=$('share');sh.style.setProperty('--c1',col(a));sh.style.setProperty('--c2',col(b));
+  sh.innerHTML=`<p>${st.p.name.trim()?'Kode minat '+esc(name):'Kode minatku'}</p><div class="ct">${top.map(([t])=>`<span style="color:${col(t)}">${t}</span>`).join('')}</div><h3>${$('nick').textContent}</h3><p>${top.map(([t])=>T[t].n).join(' · ')}</p><p>${ADV[a].k}</p><p><b>Karir yang cocok:</b> ${topJobs().slice(0,3).map(j=>j[0]).join(', ')}</p><div class="ft"><span>Tes Karir Komet</span><span>Kamu kode apa?</span></div>`;
+};
+const render=()=>{
+  const r=st.i>=TOT&&done();
+  $('quiz').hidden=r;$('res').hidden=!r;$('detail').hidden=!r;
+  $('start').hidden=!!st.go;$('play').hidden=!st.go;
+  if(r)renderRes();else if(st.go)renderQ();
+  draw();
+};
+const setMute=()=>{$('mute').textContent=muted?'Suara: mati':'Suara: nyala';$('mute').setAttribute('aria-pressed',String(muted))};setMute();
+$('mute').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('tkkMute',muted?'1':'0')}catch(e){}setMute();snd(660,.1,'triangle',.15)});
+$('go').addEventListener('click',()=>{st.go=true;streak=0;save();sfx.start();render()});
+$('ans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)answer(+b.dataset.v,e);else if(b.dataset.d)duo(+b.dataset.d,e);else if(b.dataset.o)opt(+b.dataset.o,e)});
+$('ans').addEventListener('input',e=>{if(e.target.id==='nm'){st.p.name=e.target.value;save();$('fwd').disabled=!st.p.name.trim()}});
+$('ans').addEventListener('keydown',e=>{if(e.target.id==='nm'&&e.key==='Enter')submitName()});
+$('back').addEventListener('click',()=>{if(st.i>0){st.i--;streak=0;sfx.back();$('react').textContent='';save();render()}});
+$('fwd').addEventListener('click',()=>{if(st.i===0)return submitName();if(!answered(st.i))return;snd(520,.08,'triangle',.12);$('react').textContent='';next()});
+$('see').addEventListener('click',finish);
+$('zones').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;zone=+b.dataset.z;snd(440+zone*90,.1,'triangle',.14);renderJobs()});
+$('redo').addEventListener('click',()=>{const p=st.p;st=fresh();st.p=p;streak=0;save();$('react').textContent='';sfx.back();render();scrollTo(0,0)});
+$('copy').addEventListener('click',async()=>{
+  const rk=ranked(),txt=`Kode minat ${nm()}: ${rk.slice(0,3).map(x=>x[0]).join('')}\n`+rk.map(([t])=>`${t} ${T[t].n}: ${raw(t)}/40`).join('\n')+'\nKarir teratas: '+topJobs().slice(0,5).map(j=>j[0]).join(', ')+'\nGaya kerja: '+DUO.map((d,k)=>d[st.d[k]+2]).join(', ');
+  try{await navigator.clipboard.writeText(txt);$('copy').textContent='Tersalin'}catch(e){$('copy').textContent='Gagal nyalin'}
+  setTimeout(()=>$('copy').textContent='Salin hasil',1800);
+});
+document.addEventListener('keydown',e=>{if(!st.go||$('quiz').hidden||e.target.tagName==='INPUT')return;const r=round(st.i);if(r===1&&/^[1-5]$/.test(e.key))answer(+e.key);else if(r===2&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))duo(e.key==='ArrowRight'?1:0)});
+render();
+}
+
+</script>
+</body>
+</html>
